@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>सदस्यता सत्यापन — कर्मसाक्षी</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6f1;
+    --card: #fffdf9;
+    --ink: #241a17;
+    --ink2: #5a4a42;
+    --brand: #780b1a;
+    --gold: #c28a2a;
+    --jade: #1b5141;
+    --jade-bg: #e7f3ee;
+    --warn: #8b5a0d;
+    --warn-bg: #fbf2de;
+    --bad: #8e1c1c;
+    --bad-bg: #fbeaea;
+    --rule: #e7dcd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15100f;
+      --card: #1f1715;
+      --ink: #f4ebe4;
+      --ink2: #c6b5ac;
+      --brand: #e4922b;
+      --gold: #c9973b;
+      --jade: #5cc49f;
+      --jade-bg: #172e26;
+      --warn: #e9b95c;
+      --warn-bg: #322614;
+      --bad: #f28484;
+      --bad-bg: #331919;
+      --rule: #3a2c28;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans Devanagari", "Mukta", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    line-height: 1.6;
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-top: 5px solid var(--brand);
+    border-radius: 18px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 14px 40px rgba(36, 26, 23, 0.08);
+  }
+  .logo {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    margin: 0 auto 10px;
+    display: block;
+  }
+  h1 {
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: var(--brand);
+    line-height: 1.35;
+  }
+  .sub {
+    font-size: 0.86rem;
+    color: var(--ink2);
+    margin-top: 2px;
+  }
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 18px 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-bottom: 18px;
+    border: 1px solid transparent;
+  }
+  .badge.ok {
+    background: var(--jade-bg);
+    color: var(--jade);
+    border-color: var(--jade);
+  }
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn);
+  }
+  .badge.bad {
+    background: var(--bad-bg);
+    color: var(--bad);
+    border-color: var(--bad);
+  }
+  .info-box {
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    background: rgba(194, 138, 42, 0.04);
+  }
+  .lbl {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink2);
+    margin-bottom: 2px;
+  }
+  .val-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+    margin-bottom: 14px;
+  }
+  .val-plan {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--jade);
+    line-height: 1.35;
+  }
+  .msg {
+    font-size: 0.95rem;
+    color: var(--ink2);
+    padding: 10px 4px;
+  }
+  .foot {
+    margin-top: 18px;
+    font-size: 0.8rem;
+    color: var(--ink2);
+  }
+  .foot a {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <img class="logo" src="/logo.png" alt="कर्मसाक्षी" />
+    <h1>कर्मसाक्षी सदस्यता सत्यापन</h1>
+    <p class="sub">कर्मसाक्षी डिजिटल प्रा.लि.</p>
+
+    <div class="divider"></div>
+
+    <div id="output">
+      <p class="msg">विवरण जाँचिँदै छ…</p>
+    </div>
+
+    <p class="foot">
+      <a href="/">karmasaakshi.com</a>
+    </p>
+  </main>
+
+  <script>
+    // ⚠ सार्वजनिक प्रोजेक्ट URL र public anon कुञ्जी (service_role कहिल्यै नराख्नू!)
+    //    यहाँको anon key सार्वजनिक हो; सर्भरको verify_certificate() RPC ले केवल
+    //    नाम र सक्रिय प्लानको नाम मात्र फर्काउँछ (फोन/इमेल/ठेगाना/UUID कहिल्यै होइन).
+    const SUPABASE_URL = 'https://yhucdayjechwztjwkazq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_zXIJ6N2jebYuGcetPX210A_CH1TrMn9';
+
+    const out = document.getElementById('output');
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function renderMessage(badgeClass, badgeText, messageText) {
+      out.innerHTML = '';
+      if (badgeText) out.appendChild(el('div', 'badge ' + badgeClass, badgeText));
+      if (messageText) out.appendChild(el('p', 'msg', messageText));
+    }
+
+    function renderVerified(data) {
+      out.innerHTML = '';
+      const isOk = data.status === 'active' || data.status === 'upgraded';
+      const isWarn = data.status === 'expired';
+      const badgeCls = isOk ? 'ok' : isWarn ? 'warn' : 'bad';
+      const symbol = isOk ? '✓ ' : isWarn ? '• ' : '✕ ';
+      const planSummary =
+        data.status === 'active'
+          ? (data.plan_label || 'सदस्यता') + ' सक्रिय छ'
+          : data.status === 'upgraded'
+            ? (data.plan_label || 'नयाँ प्लान') + ' सक्रिय छ'
+            : (data.plan_label || 'सदस्यता') + ' — ' + (data.status_label || 'सक्रिय छैन');
+
+      out.appendChild(el('div', 'badge ' + badgeCls, symbol + (data.status_label || 'सत्यापित')));
+
+      // मालिकको कडा गोपनीयता नियम: केवल नाम र कुन प्लान सक्रिय छ — त्यति मात्र!
+      const box = el('div', 'info-box');
+      box.appendChild(el('div', 'lbl', 'नाम'));
+      box.appendChild(el('div', 'val-name', data.name || '—'));
+      box.appendChild(el('div', 'lbl', 'प्लान अवस्था'));
+      const pEl = el('div', 'val-plan', planSummary);
+      if (!isOk) pEl.style.color = isWarn ? 'var(--warn)' : 'var(--bad)';
+      box.appendChild(pEl);
+      out.appendChild(box);
+    }
+
+    async function verify() {
+      const params = new URLSearchParams(window.location.search);
+      const rawCode = (params.get('code') || '').trim().toUpperCase();
+
+      if (!rawCode) {
+        renderMessage('warn', 'कोड भेटिएन', 'कृपया प्रमाणपत्रमा रहेको QR कोड स्क्यान गर्नुहोस्।');
+        return;
+      }
+
+      if (!/^[A-Z0-9-]{3,40}$/.test(rawCode)) {
+        renderMessage('bad', '✕ अमान्य प्रमाणपत्र', 'यो सदस्यता कोड मान्य छैन।');
+        return;
+      }
+
+      if (!SUPABASE_ANON_KEY) {
+        renderMessage('warn', 'सेटअप बाँकी छ', 'कृपया सत्यापन सेवा जडान जाँच्नुहोस्।');
+        return;
+      }
+
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/verify_certificate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({ p_code: rawCode }),
+        });
+
+        if (!res.ok) {
+          renderMessage('warn', 'जाँच हुन सकेन', 'अहिले सर्भरमा सम्पर्क हुन सकेन। कृपया केही बेरपछि प्रयास गर्नुहोस्।');
+          return;
+        }
+
+        const data = await res.json();
+        if (!data || !data.found) {
+          renderMessage('bad', '✕ प्रमाणपत्र फेला परेन', 'यो कोडसँग मिल्ने आधिकारिक प्रमाणपत्र भेटिएन।');
+          return;
+        }
+
+        renderVerified(data);
+      } catch (_err) {
+        renderMessage('warn', 'जाँच हुन सकेन', 'कृपया इन्टरनेट जडान जाँचेर फेरि प्रयास गर्नुहोस्।');
+      }
+    }
+
+    verify();
+  </script>
+</body>
+</html>
