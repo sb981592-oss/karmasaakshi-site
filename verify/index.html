@@ -179,9 +179,16 @@
   </main>
 
   <script>
-    // ⚠ सार्वजनिक प्रोजेक्ट URL र public anon कुञ्जी (service_role कहिल्यै नराख्नू!)
-    //    यहाँको anon key सार्वजनिक हो; सर्भरको verify_certificate() RPC ले केवल
-    //    नाम र सक्रिय प्लानको नाम मात्र फर्काउँछ (फोन/इमेल/ठेगाना/UUID कहिल्यै होइन).
+    // ════════════════════════════════════════════════════════════════════════
+    // १. शून्य-लोड अफलाइन-प्रमाणित सत्यापन (प्राथमिक मार्ग — #token):
+    //    • Supabase मा **शून्य (०) अनुरोध**, **शून्य ल्याग**, Supabase Pro नलिए
+    //      वा Pause भए पनि GitHub Pages बाटै सधैँ चल्छ!
+    //    • ECDSA P-256 सार्वजनिक कुञ्जीले ब्राउजरमै हस्ताक्षर जाँच्छ — १ अक्षर
+    //      फेरे पनि तुरुन्त 'अमान्य प्रमाणपत्र' भन्छ।
+    //    • # पछिको भाग सर्भर लगमा समेत जाँदैन (पूर्ण गोपनीयता)।
+    // २. पुरानो ?code= प्रमाणपत्रका लागि मात्र fallback DB जाँच।
+    // ════════════════════════════════════════════════════════════════════════
+    const CERT_SIGN_PUBKEY_B64 = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqRPkoDLTrohmlRYLb08V+S/sEahtcGlPLRtUu0NEOKtNtOhzKnqf8vKUGgJzJIw4NxDcyoRplKopwKXYI/hoCg==';
     const SUPABASE_URL = 'https://yhucdayjechwztjwkazq.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_zXIJ6N2jebYuGcetPX210A_CH1TrMn9';
 
@@ -200,25 +207,41 @@
       if (messageText) out.appendChild(el('p', 'msg', messageText));
     }
 
+    function b64uToBytes(str) {
+      const pad = '='.repeat((4 - (str.length % 4)) % 4);
+      const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function nepalTodayStr() {
+      const npt = new Date(Date.now() + (5 * 60 + 45) * 60 * 1000);
+      const y = npt.getUTCFullYear();
+      const m = String(npt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(npt.getUTCDate()).padStart(2, '0');
+      return y + '-' + m + '-' + d;
+    }
+
     function renderVerified(data) {
       out.innerHTML = '';
       const isOk = data.status === 'active' || data.status === 'upgraded';
       const isWarn = data.status === 'expired';
       const badgeCls = isOk ? 'ok' : isWarn ? 'warn' : 'bad';
       const symbol = isOk ? '✓ ' : isWarn ? '• ' : '✕ ';
-      const planSummary =
-        data.status === 'active'
+      const planSummary = data.plan_summary || (
+        isOk
           ? (data.plan_label || 'सदस्यता') + ' सक्रिय छ'
-          : data.status === 'upgraded'
-            ? (data.plan_label || 'नयाँ प्लान') + ' सक्रिय छ'
-            : (data.plan_label || 'सदस्यता') + ' — ' + (data.status_label || 'सक्रिय छैन');
+          : (data.plan_label || 'सदस्यता') + ' — ' + (data.status_label || 'सक्रिय छैन')
+      );
 
       out.appendChild(el('div', 'badge ' + badgeCls, symbol + (data.status_label || 'सत्यापित')));
 
-      // मालिकको कडा गोपनीयता नियम: केवल नाम र कुन प्लान सक्रिय छ — त्यति मात्र!
       const box = el('div', 'info-box');
-      box.appendChild(el('div', 'lbl', 'नाम'));
-      box.appendChild(el('div', 'val-name', data.name || '—'));
+      if (data.name) {
+        box.appendChild(el('div', 'lbl', 'नाम'));
+        box.appendChild(el('div', 'val-name', data.name));
+      }
       box.appendChild(el('div', 'lbl', 'प्लान अवस्था'));
       const pEl = el('div', 'val-plan', planSummary);
       if (!isOk) pEl.style.color = isWarn ? 'var(--warn)' : 'var(--bad)';
@@ -226,7 +249,63 @@
       out.appendChild(box);
     }
 
+    async function verifySignedToken(token) {
+      const parts = token.split('.');
+      if (parts.length !== 2 || !parts[0] || !parts[1]) {
+        renderMessage('bad', '✕ अमान्य प्रमाणपत्र', 'यो QR कोड मान्य ढाँचामा छैन।');
+        return;
+      }
+      const payloadB64 = parts[0];
+      const sigB64 = parts[1];
+      const spkiBytes = Uint8Array.from(atob(CERT_SIGN_PUBKEY_B64), function (c) { return c.charCodeAt(0); });
+      const pubKey = await crypto.subtle.importKey(
+        'spki',
+        spkiBytes,
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['verify']
+      );
+      const valid = await crypto.subtle.verify(
+        { name: 'ECDSA', hash: 'SHA-256' },
+        pubKey,
+        b64uToBytes(sigB64),
+        new TextEncoder().encode(payloadB64)
+      );
+      if (!valid) {
+        renderMessage('bad', '✕ अमान्य प्रमाणपत्र', 'डिजिटल हस्ताक्षर मिलेन — यो नक्कली वा बदलिएको प्रमाणपत्र हुन सक्छ।');
+        return;
+      }
+      const payload = JSON.parse(new TextDecoder().decode(b64uToBytes(payloadB64)));
+      const isLifetime = payload.t === 'l' || !payload.e;
+      const today = nepalTodayStr();
+      const expired = !isLifetime && String(payload.e) < today;
+      const planText = isLifetime
+        ? 'आजीवन प्लान'
+        : ((payload.p || 'सदस्यता') + ' प्लान');
+
+      renderVerified({
+        name: payload.n || '',
+        status: expired ? 'expired' : 'active',
+        status_label: expired ? 'योजनाको अवधि समाप्त भएको छ' : 'आधिकारिक रूपमा प्रमाणित · सक्रिय छ',
+        plan_summary: isLifetime
+          ? 'आजीवन सब्सक्रिप्सन सक्रिय छ'
+          : expired
+            ? planText + ' (म्याद सकिएको: ' + payload.e + ')'
+            : planText + ' सक्रिय छ (म्याद: ' + payload.e + ' सम्म)',
+      });
+    }
+
     async function verify() {
+      const hashToken = (window.location.hash || '').replace(/^#/, '').trim();
+      if (hashToken) {
+        try {
+          await verifySignedToken(hashToken);
+        } catch (_err) {
+          renderMessage('bad', '✕ अमान्य प्रमाणपत्र', 'प्रमाणपत्र जाँच्न सकिएन।');
+        }
+        return;
+      }
+
       const params = new URLSearchParams(window.location.search);
       const rawCode = (params.get('code') || '').trim().toUpperCase();
 
